@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Маленький принц и Маленькая Рахель</title>
+    <meta name="description" content="Образовательная билингвальная игра для детей по мотивам «Маленького принца»: 5 мини-игр на планетах, параллельное чтение, озвучка и словарь на русском, иврите и английском.">
+    <meta name="keywords" content="Маленький принц игра, образовательная игра для детей, параллельное чтение русский иврит, билингвальные дети, развивающие мини-игры, הנסיך הקטן משחק, Little Prince educational game">
+    <meta name="theme-color" content="#070c1c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230f172a' stroke='%23fbbf24' stroke-width='3'/%3E%3Cpath d='M32 10l6.4 13.8 15.2 2.2-11 10.7 2.6 15.1L32 44.6 18.8 51.8l2.6-15.1-11-10.7 15.2-2.2L32 10z' fill='%23fbbf24'/%3E%3C/svg%3E">
+
+    <!-- Open Graph / Мессенджеры -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Маленький принц и Маленькая Рахель — Образовательная игра (RU / עברית / EN)">
+    <meta property="og:description" content="Путешествуй по 5 планетам, играй в развивающие мини-игры, слушай отрывки книги в два столбика и учи слова на русском, иврите и английском.">
+    <meta property="og:locale" content="ru_RU">
+    <meta property="og:locale:alternate" content="he_IL">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Маленький принц и Маленькая Рахель — Билингвальная игра для детей">
+    <meta name="twitter:description" content="5 мини-игр, параллельное чтение, аудио-озвучка и словарь на русском, иврите и английском.">
+
+    <!-- Микроразметка Schema.org -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": ["VideoGame", "LearningResource"],
+      "name": "Маленький принц и Маленькая Рахель",
+      "alternateName": ["הנסיך הקטן ורחל הקטנה", "The Little Prince and Little Rahel"],
+      "description": "Интерактивная образовательная игра для детей 6–10 лет с 5 мини-играми, параллельным чтением, озвучкой и словарём на русском, иврите и английском языках.",
+      "inLanguage": ["ru", "he", "en"],
+      "applicationCategory": "EducationalGame",
+      "operatingSystem": "Web, iOS, Android",
+      "typicalAgeRange": "6-10",
+      "educationalUse": ["Reading", "Language Learning", "Emotional Intelligence", "Logic"],
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    }
+    </script>
+
+    <!-- Внешние библиотеки и шрифт -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body class="text-amber-50">
+    <!-- Игровой холст -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Верхняя панель (HUD) -->
+    <div id="hud" class="hidden fixed top-0 left-0 right-0 z-20 p-3 flex items-start justify-between gap-2 pointer-events-none">
+        <div class="pointer-events-auto flex flex-col gap-1.5">
+            <div class="glass-panel rounded-2xl px-3.5 py-2 flex items-center gap-2.5 shadow-lg">
+                <div id="hud-icon" class="w-6 h-6 flex items-center justify-center shrink-0"></div>
+                <div>
+                    <div id="hud-title" class="text-xs font-extrabold text-amber-200 leading-tight">Астероид Б-612</div>
+                    <div id="hud-stat" class="text-[11px] font-semibold text-amber-100/80 leading-tight">Счёт: 0</div>
+                </div>
+            </div>
+            <div id="hud-sub" class="hidden glass-panel rounded-xl px-3 py-1 text-[11px] font-bold text-amber-300 w-fit"></div>
+        </div>
+
+        <div class="pointer-events-auto flex items-center gap-1.5 flex-wrap justify-end">
+            <button id="book-btn" class="glass-panel rounded-2xl px-3 py-2 text-xs font-extrabold text-amber-100 hover:bg-slate-800/90 active:scale-95 transition flex items-center gap-1.5 shadow-lg"></button>
+            <button id="planet-toggle" class="rounded-2xl bg-amber-400 text-slate-950 px-3 py-2 text-xs font-extrabold hover:bg-amber-300 active:scale-95 transition flex items-center gap-1.5 shadow-lg"></button>
+            <button id="sound-btn" aria-label="Sound" class="glass-panel rounded-2xl w-9 h-9 flex items-center justify-center text-amber-200 hover:bg-slate-800/90 active:scale-95 transition shadow-lg"></button>
+        </div>
+    </div>
+
+    <!-- Всплывающее уведомление -->
+    <div id="toast" class="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-30 opacity-0 transition-opacity duration-300">
+        <div id="toast-inner" class="glass-panel rounded-full px-4 py-1.5 text-xs font-bold text-amber-200 shadow-xl whitespace-nowrap"></div>
+    </div>
+
+    <!-- Нижние элементы управления: Б-612 -->
+    <div id="controls-b612" class="hidden fixed bottom-4 left-0 right-0 z-20 px-5 flex items-center justify-between pointer-events-none">
+        <button id="btn-left" class="pointer-events-auto w-14 h-14 rounded-full glass-panel flex items-center justify-center text-amber-200 active:scale-90 transition shadow-xl" aria-label="Left">
+            <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div id="b612-hint" class="glass-panel rounded-full px-3.5 py-1.5 text-[11px] font-semibold text-amber-100/85 text-center max-w-[200px]">
+            Тапай по баобабам и поливай Розу
+        </div>
+        <button id="btn-right" class="pointer-events-auto w-14 h-14 rounded-full glass-panel flex items-center justify-center text-amber-200 active:scale-90 transition shadow-xl" aria-label="Right">
+            <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+    </div>
+
+    <!-- Нижние элементы управления: Король -->
+    <div id="controls-king" class="hidden fixed bottom-5 left-0 right-0 z-20 px-4 flex flex-col items-center gap-2.5 pointer-events-none">
+        <div id="king-order-box" class="pointer-events-auto w-full max-w-sm glass-panel rounded-2xl px-4 py-3 text-center shadow-xl">
+            <div id="king-order-label" class="text-[10px] uppercase tracking-wider font-extrabold text-amber-300/80 mb-1">Приказ Короля</div>
+            <div id="king-order-text" class="text-sm font-bold text-amber-50 leading-snug">«Повеливаю тебе зевнуть!»</div>
+        </div>
+        <div class="pointer-events-auto w-full max-w-sm flex gap-2.5">
+            <button id="king-obey-btn" class="flex-1 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-extrabold text-sm shadow-lg transition">Выполнить</button>
+            <button id="king-unreasonable-btn" class="flex-1 py-3.5 rounded-2xl bg-rose-500 hover:bg-rose-400 active:scale-95 text-white font-extrabold text-sm shadow-lg transition">Неразумный!</button>
+        </div>
+    </div>
+
+    <!-- Нижние подсказки -->
+    <div id="controls-action-hint" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-20 pointer-events-none px-4 w-full flex justify-center">
+        <div id="action-hint-text" class="glass-panel rounded-full px-4 py-2 text-xs font-bold text-amber-100 shadow-lg text-center max-w-sm"></div>
+    </div>
+
+    <!-- Экран «Ещё раз» -->
+    <div id="replay-overlay" class="hidden fixed inset-0 z-25 flex items-center justify-center p-5 bg-slate-950/65 backdrop-blur-sm">
+        <div class="w-full max-w-xs rounded-3xl bg-slate-900/95 border border-amber-300/35 p-6 text-center shadow-2xl">
+            <div id="replay-icon" class="w-14 h-14 mx-auto mb-3 flex items-center justify-center"></div>
+            <h2 id="replay-title" class="text-lg font-extrabold text-amber-200 mb-1.5">Отлично!</h2>
+            <p id="replay-desc" class="text-xs text-amber-100/80 mb-5 leading-relaxed"></p>
+            <div class="flex flex-col gap-2">
+                <button id="replay-btn" class="w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-extrabold text-sm transition">Играть ещё раз</button>
+                <button id="replay-map-btn" class="w-full py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-amber-100 font-bold text-xs transition">Выбрать планету</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Стартовый экран -->
+    <div id="start-screen" class="fixed inset-0 z-30 flex items-center justify-center p-5 bg-slate-950/70 backdrop-blur-sm">
+        <div class="w-full max-w-sm rounded-3xl bg-slate-900/95 border border-amber-300/35 p-6 text-center shadow-2xl">
+            <div id="start-portraits" class="flex items-center justify-center gap-4 mb-3"></div>
+            <h1 id="start-title" class="text-2xl font-extrabold text-amber-200 leading-tight mb-1.5">Маленький принц и Маленькая Рахель</h1>
+            <p id="start-desc" class="text-xs text-amber-100/75 mb-4 leading-relaxed">
+                Путешествуй по 5 планетам, играй в мини-игры и читай отрывки с параллельным переводом и озвучкой на русском, иврите и английском.
+            </p>
+            <div class="flex items-center justify-center gap-1.5 mb-4 bg-slate-800/80 p-1 rounded-2xl border border-slate-700/80">
+                <button data-lang="ru" class="lang-btn flex-1 py-1.5 rounded-xl text-xs font-extrabold transition bg-amber-400 text-slate-950">RU</button>
+                <button data-lang="he" class="lang-btn flex-1 py-1.5 rounded-xl text-xs font-extrabold transition text-slate-200 hover:bg-slate-700">עברית</button>
+                <button data-lang="en" class="lang-btn flex-1 py-1.5 rounded-xl text-xs font-extrabold transition text-slate-200 hover:bg-slate-700">EN</button>
+            </div>
+            <button id="start-btn" class="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-extrabold text-base shadow-lg transition">
+                Отправиться в путь
+            </button>
+        </div>
+    </div>
+
+    <!-- Модальное окно: Карта созвездий -->
+    <div id="map-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="w-full max-w-sm rounded-3xl bg-slate-900/95 border border-amber-300/35 p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h2 id="map-title" class="text-lg font-extrabold text-amber-200 leading-tight">Карта созвездий</h2>
+                    <p id="map-subtitle" class="text-[11px] text-amber-100/70">Выбирай любую мини-игру и бей рекорды</p>
+                </div>
+                <button id="close-map-x" class="w-8 h-8 rounded-full bg-slate-800 text-amber-200 font-bold hover:bg-slate-700 transition">✕</button>
+            </div>
+
+            <div class="flex items-center justify-center gap-1.5 mb-3 bg-slate-800/80 p-1 rounded-2xl border border-slate-700/80">
+                <button data-lang="ru" class="lang-btn flex-1 py-1.5 rounded-xl text-xs font-extrabold transition bg-amber-400 text-slate-950">RU</button>
+                <button data-lang="he" class="lang-btn flex-1 py-1.5 rounded-xl text-xs font-extrabold transition text-slate-200 hover:bg-slate-700">עברית</button>
+                <button data-lang="en" class="lang-btn flex-1 py-1.5 rounded-xl text-xs font-extrabold transition text-slate-200 hover:bg-slate-700">EN</button>
+            </div>
+
+            <div id="map-cards" class="flex flex-col gap-2.5 text-left">
+                <button data-scene="b612" class="map-card w-full rounded-2xl bg-slate-800/80 hover:bg-slate-800 border border-amber-300/20 p-3 flex items-center justify-between gap-2 transition active:scale-[0.98]">
+                    <div class="flex items-center gap-3">
+                        <span class="card-icon w-9 h-9 rounded-xl bg-slate-900/90 flex items-center justify-center shrink-0" data-icon="rose"></span>
+                        <div>
+                            <div class="text-sm font-extrabold text-amber-100 leading-tight">Астероид Б-612</div>
+                            <div class="text-[11px] text-amber-100/65">Прополка баобабов • Реакция</div>
+                        </div>
+                    </div>
+                    <span id="rec-b612" class="text-[11px] font-extrabold text-amber-300 bg-slate-900/90 px-2.5 py-1 rounded-xl shrink-0">Счёт: 0</span>
+                </button>
+
+                <button data-scene="lamplighter" class="map-card w-full rounded-2xl bg-slate-800/80 hover:bg-slate-800 border border-amber-300/20 p-3 flex items-center justify-between gap-2 transition active:scale-[0.98]">
+                    <div class="flex items-center gap-3">
+                        <span class="card-icon w-9 h-9 rounded-xl bg-slate-900/90 flex items-center justify-center shrink-0" data-icon="lamp"></span>
+                        <div>
+                            <div class="text-sm font-extrabold text-amber-100 leading-tight">Планета Фонарщика</div>
+                            <div class="text-[11px] text-amber-100/65">День и ночь • Ритм-игра</div>
+                        </div>
+                    </div>
+                    <span id="rec-lamp" class="text-[11px] font-extrabold text-amber-300 bg-slate-900/90 px-2.5 py-1 rounded-xl shrink-0">Серия: 0</span>
+                </button>
+
+                <button data-scene="businessman" class="map-card w-full rounded-2xl bg-slate-800/80 hover:bg-slate-800 border border-amber-300/20 p-3 flex items-center justify-between gap-2 transition active:scale-[0.98]">
+                    <div class="flex items-center gap-3">
+                        <span class="card-icon w-9 h-9 rounded-xl bg-slate-900/90 flex items-center justify-center shrink-0" data-icon="star"></span>
+                        <div>
+                            <div class="text-sm font-extrabold text-amber-100 leading-tight">Деловой человек</div>
+                            <div class="text-[11px] text-amber-100/65">Посчитай звёзды • Скорость</div>
+                        </div>
+                    </div>
+                    <span id="rec-biz" class="text-[11px] font-extrabold text-amber-300 bg-slate-900/90 px-2.5 py-1 rounded-xl shrink-0">Рекорд: 0</span>
+                </button>
+
+                <button data-scene="king" class="map-card w-full rounded-2xl bg-slate-800/80 hover:bg-slate-800 border border-amber-300/20 p-3 flex items-center justify-between gap-2 transition active:scale-[0.98]">
+                    <div class="flex items-center gap-3">
+                        <span class="card-icon w-9 h-9 rounded-xl bg-slate-900/90 flex items-center justify-center shrink-0" data-icon="crown"></span>
+                        <div>
+                            <div class="text-sm font-extrabold text-amber-100 leading-tight">Планета Короля</div>
+                            <div class="text-[11px] text-amber-100/65">Разумные приказы • Викторина</div>
+                        </div>
+                    </div>
+                    <span id="rec-king" class="text-[11px] font-extrabold text-amber-300 bg-slate-900/90 px-2.5 py-1 rounded-xl shrink-0">Серия: 0</span>
+                </button>
+
+                <button data-scene="fox" class="map-card w-full rounded-2xl bg-slate-800/80 hover:bg-slate-800 border border-amber-300/20 p-3 flex items-center justify-between gap-2 transition active:scale-[0.98]">
+                    <div class="flex items-center gap-3">
+                        <span class="card-icon w-9 h-9 rounded-xl bg-slate-900/90 flex items-center justify-center shrink-0" data-icon="fox"></span>
+                        <div>
+                            <div class="text-sm font-extrabold text-amber-100 leading-tight">Планета Земля (Лис)</div>
+                            <div class="text-[11px] text-amber-100/65">Приручи Лиса • Тише едешь</div>
+                        </div>
+                    </div>
+                    <span id="rec-fox" class="text-[11px] font-extrabold text-amber-300 bg-slate-900/90 px-2.5 py-1 rounded-xl shrink-0">В пути</span>
+                </button>
+            </div>
+
+            <div class="mt-4 flex gap-2">
+                <button id="open-prince-from-map" class="flex-1 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition">Дневник Принца</button>
+                <button id="close-map-btn" class="px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-amber-100 font-bold text-xs transition">Назад</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно: Дневник Принца -->
+    <div id="prince-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="w-full max-w-sm rounded-3xl bg-slate-900/95 border border-amber-300/35 p-5 shadow-2xl max-h-[90vh] overflow-y-auto text-center">
+            <div id="prince-portraits" class="flex items-center justify-center gap-4 mb-2"></div>
+            <h2 id="prince-modal-title" class="text-lg font-extrabold text-amber-200 mb-1">Маленький принц и Маленькая Рахель</h2>
+            <p id="prince-quote" class="text-xs italic text-amber-100/85 bg-slate-800/70 rounded-2xl p-3 mb-4 leading-relaxed"></p>
+            <div id="achievements-list" class="flex flex-col gap-2 text-left mb-4"></div>
+            <button id="share-progress-btn" class="w-full py-2.5 rounded-2xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 font-extrabold text-xs mb-2 transition flex items-center justify-center gap-2"></button>
+            <button id="close-prince-btn" class="w-full py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs mb-2 transition">Продолжить путешествие</button>
+            <button id="reset-progress-btn" class="w-full py-2 rounded-2xl bg-slate-800/80 hover:bg-rose-900/50 text-rose-300 font-semibold text-[11px] transition">Сбросить сохранённый прогресс</button>
+        </div>
+    </div>
+
+    <!-- Модальное окно: Отрывок из книги + Параллельное чтение + Озвучка + Словарь -->
+    <div id="book-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div id="book-card" class="w-full max-w-sm rounded-3xl bg-slate-900/95 border border-amber-300/35 p-5 shadow-2xl max-h-[90vh] overflow-y-auto transition-all">
+            <div class="flex items-start justify-between gap-2 mb-2">
+                <div>
+                    <div id="book-chapter" class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300/90">Глава V</div>
+                    <h2 id="book-title" class="text-base font-extrabold text-amber-100 leading-snug">Прополка баобабов</h2>
+                </div>
+                <button id="close-book-x" class="w-8 h-8 rounded-full bg-slate-800 text-amber-200 font-bold hover:bg-slate-700 transition shrink-0">✕</button>
+            </div>
+
+            <div id="book-parallel-bar" class="flex flex-wrap items-center justify-center gap-1.5 my-3 bg-slate-800/80 p-1 rounded-2xl border border-slate-700/80"></div>
+            <div id="book-text" class="text-sm text-amber-50/90 bg-slate-800/55 rounded-2xl p-3.5 border border-amber-300/15 leading-relaxed"></div>
+
+            <div id="book-vocab-section" class="mt-4">
+                <div class="flex items-center justify-between mb-2">
+                    <div id="vocab-heading" class="text-xs font-extrabold uppercase tracking-wider text-amber-300/90">Словарь планеты</div>
+                    <div id="vocab-tip" class="text-[10px] text-amber-100/60">Нажми на слово, чтобы услышать</div>
+                </div>
+                <div id="book-vocab-grid" class="grid grid-cols-2 gap-2"></div>
+            </div>
+
+            <button id="close-book-modal" class="mt-4 w-full py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition">Вернуться к игре</button>
+        </div>
+    </div>
+
+    <!-- Главная точка входа ES-модулей -->
+    <script type="module" src="./js/main.js"></script>
+
+    <noscript>
+        <div style="padding:24px;color:#fef3c7;background:#070c1c;font-family:sans-serif;max-width:640px;margin:0 auto;">
+            <h1>Маленький принц и Маленькая Рахель / הנסיך הקטן ורחל הקטנה / The Little Prince &amp; Little Rahel</h1>
+            <p>Образовательная билингвальная игра для детей 6–10 лет: 5 мини-игр по мотивам «Маленького принца», параллельное чтение, озвучка и словарь на русском, иврите и английском. Для запуска включите JavaScript.</p>
+        </div>
+    </noscript>
+</body>
+</html>
