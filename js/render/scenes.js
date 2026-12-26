@@ -43,7 +43,7 @@ export class MapScene {
     // Перелёт к планете с перелётными птицами
     flyTo(i) { if (i === this.i) return Promise.resolve(); this.from = this.i; this.i = i; this.k = 0; return new Promise(ok => { this.ok = ok; }); }
     animate(dt) { this.fx.reduced = this.v?.reduced; if (this.k < 1) { this.k = min(1, this.k + dt / 1.15); const [x, y] = this.who(); this.fx.burst('spark', x, y + 10, 1, '#ffe7a0'); if (this.k >= 1) { this.ok?.(); this.ok = null; } } this.fx.update(dt); }
-    who() { const a = this.pts[this.from], b = this.pts[this.i], q = ease(this.k), s = document.documentElement.dir === 'rtl' ? -1 : 1, off = this.R * 1.42; return [lerp(a[0], b[0], q) + (this.land ? 0 : (lerp(a[0], b[0], q) > this.v.w / 2 ? -1 : 1) * off * 1.15) * (this.land ? s : 1), lerp(a[1], b[1], q) - (this.land ? off * 1.5 : off * 0.1) - sin(q * PI) * 50]; }
+    who() { const a = this.pts[this.from], b = this.pts[this.i], q = ease(this.k), s = document.documentElement.dir === 'rtl' ? -1 : 1, off = this.R * 1.42; return [lerp(a[0], b[0], q) + (this.land ? 0 : (lerp(a[0], b[0], q) > this.v.w / 2 ? -1 : 1) * off * 1.15) * (this.land ? s : 1), lerp(a[1], b[1], q) - (this.land ? off * 1.5 : -off * 0.6) - sin(q * PI) * 50]; }
     render(g, t) {
         const { v, pts, R } = this, sway = v.reduced ? 0 : 1; cover(g, 'sky_map', v, { ox: sin(t * 0.05) * 14, oy: cos(t * 0.04) * 8 }); this.tw.render(g, v, t, 0.85); drawSky(g, store.data.sky, v, t, 0.6, 0.62); clouds(g, v, t, [[0, 0.1, 0.05, 0.5, 4, 0.35], [2, 0.7, 0.5, 0.6, 5, 0.32], [1, 0.4, 0.8, 0.55, 3, 0.35]]);
         const P = pts.map(([x, y], i) => [x, y + sin(t * 0.8 + i * 1.4) * 4 * sway]);

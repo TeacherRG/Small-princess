@@ -12,7 +12,7 @@ const acts = {
   },
   fox(s, L, V) { if (L.lock > 0) return; if (L.state === 'mood') V.btn[{ curious: 'step', wary: 'still', sad: 'word', playful: 'play' }[L.mood]].click(); else if (L.state === 'repeat') { const g = L.seq[L.input]; V.btn[L.cfg.endless && L.seq.length > 5 ? (g === 'paw' ? 'tail' : 'paw') : g].click(); } },
   lamplighter(s, L, V) { if (L.cfg.endless && L.hits > 40) return; const n = L.notes.find(x => !x.done && !x.demo); if (n && Math.abs(n.t - L.time) < 0.05) down(V.btn[n.kind]); },
-  king(s, L, V) { if (L.state === 'explain') return V.card.querySelector('.riddle-foot .gold')?.click(); if (L.state !== 'ask') return; const bad = L.cfg.endless && L.solved > 7, i = L.q.type === 'order' ? L.q.options.findIndex(o => o.k === L.done.length) : L.q.answer; const b = V.opts[bad ? L.q.options.findIndex((_, j) => j !== i && !L.out.has(j) && !L.done.includes(j)) : i]; b?.click(); },
+  king(s, L, V) { if (L.state === 'explain') return V.card.querySelector('.riddle-foot .gold')?.click(); if (L.state !== 'ask') return; const bad = L.cfg.endless && L.solved > 7, i = L.q.type === 'order' ? L.q.options.findIndex(o => o.k === L.done.length) : L.q.answer; const no = L.q.options.findIndex((_, j) => j !== i && !L.out.has(j) && !L.done.includes(j)), b = V.opts[bad && no >= 0 ? no : i]; b?.click(); },
   businessman(s, L, V) {
     if (L.lock > 0 || !L.m) return; const m = L.m, star = L.items.filter(i => i.kind === 'star' && i.y > 0.02);
     if (m.type === 'count') { if (L.caught.length >= m.n) return V.bar.querySelector('button').click(); }

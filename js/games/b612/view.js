@@ -72,6 +72,7 @@ export class B612View {
         if (!down) return false; if (c === 'Space' || c === 'Enter') { L.interact(); return true; } if (c === 'Digit1') { L.tool('water'); return true; } if (c === 'Digit2' && L.cfg.wind) { L.tool('dome'); return true; } if (c === 'Digit3' && L.cfg.talk) { L.tool('talk'); return true; } return false;
     }
     stop() { this.ends?.forEach(f => f()); }
+    release() { this.stop(); }
     render(g, v, time) {
         const { L, R, k, x } = this, y = this.y + (v.reduced ? 0 : sin(this.shake * 40) * this.shake * 7), rot = -L.pos;
         cover(g, 'sky_b612', v, { ox: sin(rot) * 34, oy: cos(rot) * 12, ay: 0.55 }); this.tw.render(g, v, time, 0.9, sin(rot) * 20); clouds(g, v, time, [[0, 0.1, 0.12, 0.5, 5, 0.5], [2, 0.6, 0.3, 0.36, 3, 0.4], [1, 0.4, 0.72, 0.7, 8, 0.45]], 1, sin(rot) * 50);

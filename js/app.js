@@ -51,7 +51,7 @@ export class App {
     // --- Экраны ---
     draw() {
         const m = { title: S.titleScreen, map: S.mapScreen, sky: a => S.skyScreen(a, this.engine.scene) }[this.scene]; this.ui.replaceChildren(...(m ? [m(this)] : []));
-        if (this.scene === 'map' || this.scene === 'sky') { const top = this.ui.querySelector('.map-top').getBoundingClientRect().bottom, foot = this.ui.querySelector('.map-nav,.sky-bar').getBoundingClientRect().top; this.engine.setInsets(top, innerHeight - foot); this.engine.layout(); }
+        if (this.scene === 'map' || this.scene === 'sky') { const top = this.ui.querySelector('.map-top').getBoundingClientRect().bottom, foot = this.ui.querySelector('.map-nav,.sky-bar').getBoundingClientRect().top; this.hud.toasts.style.setProperty('--top', top + 'px'); this.engine.setInsets(top, innerHeight - foot); this.engine.layout(); }
     }
     refreshMap() { if (this.scene === 'map') this.draw(); }
     showTitle() { this.scene = 'title'; this.engine.setInsets(0, 0); this.engine.setScene(new TitleScene()); this.draw(); playTheme('title'); ambience('wind'); this.engine.onresize = null; }
@@ -90,7 +90,7 @@ export class App {
     pause() { const s = this.session; if (!s || !s.begun || s.logic.over || s.finished || this.ov.top || this.busy) return; stopSpeaking(); S.pauseMenu(this, s.planet, s.level); }
     resumed() { this.sync(); }
     // Игра идёт, только когда поверх неё ничего нет
-    sync() { this.engine.paused = !!this.ov.top && !!this.session; if (this.ov.top) this.input.release(); }
+    sync() { this.engine.paused = !!this.ov.top && !!this.session; if (this.ov.top) { this.input.release(); this.session?.view.release?.(); } }
     reset() { resetStore(); this.failed.clear(); store.data.lang = getLang(); this.fixPair(); this.applySettings(); save(); ensureQuests(); this.ov.closeAll(); this.hud.toast(t('settings.resetDone')); this.toMap(); }
 
     async wipe(fn) {

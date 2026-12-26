@@ -1,4 +1,4 @@
-import { cover, strip, clouds, Twinkles, glow, planet, spr, damp, lerp, clamp, label } from '../../render/backdrop.js';
+import { cover, strip, clouds, Twinkles, glow, planet, spr, lerp, clamp, label } from '../../render/backdrop.js';
 import { drawChild, drawBiz } from '../../render/characters.js';
 import { sfx } from '../../core/audio.js';
 import { t, getLang, raw, dirOf } from '../../core/i18n.js';
