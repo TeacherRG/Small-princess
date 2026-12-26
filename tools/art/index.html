@@ -1,0 +1,41 @@
+<!DOCTYPE html><meta charset="utf-8"><script type="module">
+import { skies, planets, layers, papers } from './backgrounds.js';
+import { chars } from './characters.js';
+import { props } from './props.js';
+import { makeCanvas, painterly, setScale } from './paint.js';
+const jobs = {}, webp = (c, q) => c.toDataURL('image/webp', q);
+for (const [k, f] of Object.entries(skies)) jobs[k] = () => [{ file: `bg/${k}.webp`, data: webp(f(), 0.82) }];
+for (const [k, f] of Object.entries(planets)) jobs[k] = () => [{ file: `bg/${k}.webp`, data: webp(f(), 0.84) }];
+for (const [k, f] of Object.entries(layers)) jobs[k] = () => [{ file: `bg/${k}.webp`, data: webp(f(), 0.82) }];
+for (const [k, f] of Object.entries(papers)) jobs[k] = () => [{ file: `ui/${k}.webp`, data: webp(f(), 0.7) }];
+
+// Атлас: спрайты рисуются в 3×, проходят кистью и пакуются полками
+function atlas(set, S, W) {
+    const items = Object.entries(set).map(([name, s], i) => {
+        const w = Math.ceil(s.w * S), h = Math.ceil(s.h * S), c = makeCanvas(w, h), g = c.getContext('2d');
+        setScale(S); g.scale(S, S); g.translate(s.px, s.py); s.draw(g);
+        const glass = name === 'dome' || name === 'biz_glasses';
+        const p = glass ? c : painterly(c, { layers: [[13, 0.9, 0.34], [7, 0.8, 0.36]], jitter: 13, seed: i + 3, flow: 0.35, keep: 0.42 });
+        return { name, s, w, h, p };
+    }).sort((a, b) => b.h - a.h);
+    let x = 0, y = 0, row = 0; const pad = 4;
+    for (const it of items) { if (x + it.w > W) { x = 0; y += row + pad; row = 0; } it.x = x; it.y = y; x += it.w + pad; row = Math.max(row, it.h); }
+    const c = makeCanvas(W, y + row), g = c.getContext('2d'), frames = {};
+    for (const it of items) { g.drawImage(it.p, it.x, it.y); frames[it.name] = [it.x, it.y, it.w, it.h, it.s.px * S, it.s.py * S]; }
+    return { c, frames, scale: S };
+}
+for (const [k, set] of [['chars', chars], ['props', props]]) jobs[k] = () => {
+    const a = atlas(set, k === 'chars' ? 3 : 2.6, 2048);
+    return [{ file: `sprites/${k}.webp`, data: webp(a.c, 0.88) }, { file: `sprites/${k}.json`, data: JSON.stringify({ scale: a.scale, frames: a.frames }) }];
+};
+// Обложка для мессенджеров и иконки: настоящая сцена заставки поверх готовых спрайтов
+jobs.cover = async () => {
+    const { loadCore } = await import('../../js/core/assets.js'), { TitleScene } = await import('../../js/render/scenes.js'), C = await import('../../js/render/characters.js'), B = await import('../../js/render/backdrop.js'); await loadCore();
+    await Promise.all([['Alice', 'alice-cyrillic-400'], ['Rubik', 'rubik-cyrillic-wght']].map(([n, f]) => new FontFace(n, `url(../../assets/fonts/${f}-normal.woff2)`, n === 'Rubik' ? { weight: '300 900' } : {}).load().then(x => document.fonts.add(x))));
+    const c = makeCanvas(1200, 630), g = c.getContext('2d'), s = new TitleScene(), v = { w: 1200, h: 630, top: 0, bottom: 0, ph: 630, cx: 600, cy: 315 }; s.layout(v); s.render(g, 0.6);
+    g.textAlign = 'left'; g.shadowColor = '#2a1040'; g.shadowBlur = 22; g.fillStyle = '#ffe9b4'; g.font = '78px Alice'; ['Маленький', 'принц', 'и Маленькая', 'Рахель'].forEach((x, i) => g.fillText(x, 66, 190 + i * 82)); g.font = '600 27px Rubik'; g.fillStyle = '#fff4d8'; g.fillText('Пять планет, пять друзей, три языка', 68, 508);
+    const icon = n => { const k = makeCanvas(n, n), q = k.getContext('2d'); B.cover(q, 'sky_b612', { w: n, h: n }); B.glow(q, n / 2, n * 0.5, n * 0.6, '255,190,150', 0.6); B.planet(q, 'planet_b612', n / 2, n * 1.17, n * 0.5); C.drawChild(q, 'rahel', n / 2, n * 0.93, n / 172 * 0.8, { mood: 'happy', t: 0.6, wind: 0.8 }); return k.toDataURL('image/png'); };
+    return [{ file: 'ui/og.jpg', data: c.toDataURL('image/jpeg', 0.88) }, { file: 'ui/icon-192.png', data: icon(192) }, { file: 'ui/icon-512.png', data: icon(512) }];
+};
+window.names = Object.keys(jobs); window.bake = async n => jobs[n](); window.ready = true;
+</script>

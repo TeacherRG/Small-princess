@@ -1,4 +1,4 @@
-// Отрывки книги и интерактивный мини-словарь для каждой планеты
+// Отрывки (пересказ) и словарь для каждой планеты. Порядок слов важен: индекс хранится в сохранении.
 export const bookExcerpts = {
     b612: {
         ru: {
@@ -29,7 +29,11 @@ export const bookExcerpts = {
             { ru: 'Роза', he: 'ורד', en: 'Rose' },
             { ru: 'Баобаб', he: 'באובב', en: 'Baobab' },
             { ru: 'Планета', he: 'כוכב לכת', en: 'Planet' },
-            { ru: 'Утро', he: 'בוקר', en: 'Morning' }
+            { ru: 'Утро', he: 'בוקר', en: 'Morning' },
+            { ru: 'Вода', he: 'מים', en: 'Water' },
+            { ru: 'Цветок', he: 'פרח', en: 'Flower' },
+            { ru: 'Ветер', he: 'רוח', en: 'Wind' },
+            { ru: 'Вулкан', he: 'הר געש', en: 'Volcano' }
         ]
     },
     fox: {
@@ -61,7 +65,11 @@ export const bookExcerpts = {
             { ru: 'Лис', he: 'שועל', en: 'Fox' },
             { ru: 'Друг', he: 'חבר', en: 'Friend' },
             { ru: 'Сердце', he: 'לב', en: 'Heart' },
-            { ru: 'Терпение', he: 'סבלנות', en: 'Patience' }
+            { ru: 'Терпение', he: 'סבלנות', en: 'Patience' },
+            { ru: 'Пшеница', he: 'חיטה', en: 'Wheat' },
+            { ru: 'Яблоко', he: 'תפוח', en: 'Apple' },
+            { ru: 'Шаг', he: 'צעד', en: 'Step' },
+            { ru: 'Тишина', he: 'שקט', en: 'Silence' }
         ]
     },
     lamplighter: {
@@ -93,7 +101,11 @@ export const bookExcerpts = {
             { ru: 'Фонарь', he: 'פנס', en: 'Lamp' },
             { ru: 'Ночь', he: 'לילה', en: 'Night' },
             { ru: 'Рассвет', he: 'שחר', en: 'Dawn' },
-            { ru: 'Звезда', he: 'כוכב', en: 'Star' }
+            { ru: 'Звезда', he: 'כוכב', en: 'Star' },
+            { ru: 'Солнце', he: 'שמש', en: 'Sun' },
+            { ru: 'Луна', he: 'ירח', en: 'Moon' },
+            { ru: 'Ритм', he: 'קצב', en: 'Rhythm' },
+            { ru: 'Колокольчик', he: 'פעמון', en: 'Bell' }
         ]
     },
     king: {
@@ -125,7 +137,11 @@ export const bookExcerpts = {
             { ru: 'Король', he: 'מלך', en: 'King' },
             { ru: 'Корона', he: 'כתר', en: 'Crown' },
             { ru: 'Приказ', he: 'פקודה', en: 'Order' },
-            { ru: 'Мудрость', he: 'חוכמה', en: 'Wisdom' }
+            { ru: 'Мудрость', he: 'חוכמה', en: 'Wisdom' },
+            { ru: 'Загадка', he: 'חידה', en: 'Riddle' },
+            { ru: 'Ответ', he: 'תשובה', en: 'Answer' },
+            { ru: 'Закат', he: 'שקיעה', en: 'Sunset' },
+            { ru: 'Трон', he: 'כס', en: 'Throne' }
         ]
     },
     businessman: {
@@ -157,7 +173,11 @@ export const bookExcerpts = {
             { ru: 'Считать', he: 'לספור', en: 'Count' },
             { ru: 'Небо', he: 'שמיים', en: 'Sky' },
             { ru: 'Свет', he: 'אור', en: 'Light' },
-            { ru: 'Тепло', he: 'חום', en: 'Warmth' }
+            { ru: 'Тепло', he: 'חום', en: 'Warmth' },
+            { ru: 'Число', he: 'מספר', en: 'Number' },
+            { ru: 'Корзина', he: 'סל', en: 'Basket' },
+            { ru: 'Ящик', he: 'מגירה', en: 'Drawer' },
+            { ru: 'Ключ', he: 'מפתח', en: 'Key' }
         ]
     }
 };

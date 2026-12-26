@@ -1,0 +1,12 @@
+{
+  "name": "little-prince-rahel",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Образовательная 2D-игра «Маленький принц и Маленькая Рахель» (RU / HE / EN). Зависимостей для запуска нет.",
+  "scripts": {
+    "test": "node --test \"tests/unit/*.test.js\"",
+    "test:e2e": "node tests/e2e/run.mjs",
+    "art": "node tools/art/build.mjs"
+  }
+}
