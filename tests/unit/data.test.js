@@ -23,6 +23,13 @@ test('у каждого спрайта есть имя и кадр, у колл�
     const fr = { ...JSON.parse(fs.readFileSync(new URL('../../assets/sprites/props.json', import.meta.url))).frames }; for (const s of Object.values(CATS).flat()) { assert.ok(fr[s], s); for (const l in DICT) assert.ok(DICT[l].names[s], s); } for (const i of ITEMS) { assert.ok(fr[i.sprite], i.sprite); assert.ok(DICT.ru.items_[i.id]); }
 });
 test('тексты есть для всех уровней, достижений и заданий', () => { for (const p of PLANETS) { assert.equal(DICT.ru.planet[p].levels.length, 5); assert.equal(Object.keys(LEVELS[p]).length, 6); assert.equal(bookExcerpts[p].vocab.length, 8); } for (const [id] of ACHIEVEMENTS) assert.ok(DICT.ru.ach[id], id); for (const [id] of QUESTS) assert.ok(DICT.ru.q[id], id); });
+test('книга: страницы и абзацы трёх языков совпадают, все слова планеты есть в тексте', () => {
+    const stem = { ru: w => w.toLowerCase().replace(/(ость|ать|[аеоияьй])$/, '').replace(/ер$/, '').slice(0, 5), en: w => w.toLowerCase(), he: w => w.replace(/^ל(?=ספור)/, '').slice(0, -1) };
+    for (const [p, b] of Object.entries(bookExcerpts)) for (const l of ['ru', 'he', 'en']) {
+        assert.deepEqual(b[l].pages.map(x => x.length), [3, 3, 3], `${p} ${l}`); const text = b[l].pages.flat().join(' ').toLowerCase(); assert.ok(!RX[l].test(text.replace(/b-612/g, l === 'he' ? '' : 'b-612')), `${p} ${l}: чужие буквы`);
+        for (const w of b.vocab) assert.ok(text.includes(stem[l](w[l])), `${p} ${l}: нет слова ${w[l]}`);
+    }
+});
 test('формы числа', () => { assert.equal(plural('ru', 21, ['a', 'b', 'c']), 'a'); assert.equal(plural('ru', 12, ['a', 'b', 'c']), 'c'); assert.equal(plural('ru', 3, ['a', 'b', 'c']), 'b'); assert.equal(format('{n} {n|x|y}', { n: 1 }, 'en'), '1 x'); });
 
 const mem = o => k => (k in o ? o[k] : null), K = 'lp_rahel_progress_v3';

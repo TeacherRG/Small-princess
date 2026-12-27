@@ -115,8 +115,10 @@ export function resultScreen(app, id, n, over, r) {
 // --- Книга и словарь ---
 const PAIRS = ['single', 'ru-he', 'ru-en', 'he-en'];
 export function bookPanel(app, planet = 'b612', words = false) {
-    let id = planet, quiz = null, timer = null; const read = new Set();
-    const arm = () => { clearTimeout(timer); if (!words && !read.has(id)) timer = setTimeout(mark, 7000); }, mark = () => { if (!read.has(id)) { read.add(id); readPage(id); } };
+    let id = planet, pg = 0, quiz = null, timer = null; const read = new Set();
+    const arm = () => { clearTimeout(timer); if (!words && !read.has(id) && pg === last()) timer = setTimeout(mark, 7000); }, mark = () => { if (!read.has(id)) { read.add(id); readPage(id); } };
+    // Отрывок прочитан, когда ребёнок дошёл до последней страницы
+    const last = () => bookExcerpts[id].ru.pages.length - 1, heardPage = () => { if (pg === last()) mark(); };
     const heard = k => { meetWord(k); count('heard'); };
     app.ov.open({ id: 'book', cls: 'wide', title: () => t(words ? 'book.allWords' : 'book.title'), onClose: () => { clearTimeout(timer); stopSpeaking(); app.refreshMap(); }, make(o) {
         const cur = getLang(), P = store.data.settings, pair = P.pair, langs = pair === 'single' ? [cur] : pair.split('-').sort((a, b) => (b === cur) - (a === cur)), B = bookExcerpts[id], idea = raw('ideas.' + id);
@@ -125,10 +127,12 @@ export function bookPanel(app, planet = 'b612', words = false) {
         const list = p => el('div', { class: 'vocab-list' }, bookExcerpts[p].vocab.map((_, i) => chip(p, i))), quizBtn = pool => btn('btn gold', [icon('words'), t('book.quiz')], () => { quiz = { pool, n: 0, ok: 0, q: question(pool[0], true) }; o.refresh(); }, { 'data-quiz': true });
         const mix = a => [...a].sort(() => Math.random() - 0.5).slice(0, 6), keys = p => bookExcerpts[p].vocab.map((_, i) => `${p}.${i}`), seg = el('div', { class: 'seg pairs', role: 'group', 'aria-label': t('language') }, PAIRS.map(p => btn(p === pair ? 'on' : '', p === 'single' ? t('book.single') : p.split('-').map(l => t('short.' + l)).join(' + '), () => { P.pair = p; save(); stopSpeaking(); o.refresh(); }, { 'aria-pressed': String(p === pair), 'data-pair': p })));
         if (words) return [seg, el('p', { class: 'muted' }, t('book.tip')), PLANETS.map(p => [el('h3', { class: 'vh' }, [t(`planet.${p}.name`), el('small', { dir: 'ltr' }, ` ${keys(p).filter(wordKnown).length}/8`)]), list(p)]), el('div', { class: 'row' }, quizBtn(mix(PLANETS.flatMap(keys))))];
+        const turn = (d, ic, name) => btn('round', icon(ic), () => { pg += d; sfx('page'); stopSpeaking(); o.refresh(); const s = o.node.querySelector('.scroll'); s.scrollTop = Math.min(s.scrollTop, o.node.querySelector('.pages').offsetTop - s.offsetTop - 8); }, { disabled: d < 0 ? pg === 0 : pg === last(), 'aria-label': t(name), 'data-turn': d });
         arm();
         return [
-            el('div', { class: 'tabs', role: 'tablist' }, PLANETS.map(p => btn('tab' + (p === id ? ' on' : ''), [spriteCanvas({ b612: 'rose_bloom', king: 'crownitem', businessman: 'star_gold', lamplighter: 'lantern', fox: 'wheat' }[p], 34)], () => { id = p; stopSpeaking(); o.build(); }, { role: 'tab', 'aria-selected': String(p === id), 'aria-label': t(`planet.${p}.name`), 'data-tab': p }))), seg,
-            el('div', { class: 'pages n' + langs.length }, langs.map(l => el('article', { class: 'page', lang: l, dir: dirOf(l) }, [el('small', { class: 'chapter' }, B[l].chapter), el('h3', {}, B[l].title), sayBtn([B[l].title + '.', ...B[l].paragraphs].join(' '), l, 'page' + id + l, { cls: 'say big', onplay: mark, label: `${t('listen')} (${LANG_NAMES[l]})` }), B[l].paragraphs.map((x, i) => btn('para', x, () => { speak(x, l, { id: 'para' + id + l + i }); mark(); }, { 'data-speak': 'para' + id + l + i }))]))),
+            el('div', { class: 'tabs', role: 'tablist' }, PLANETS.map(p => btn('tab' + (p === id ? ' on' : ''), [spriteCanvas({ b612: 'rose_bloom', king: 'crownitem', businessman: 'star_gold', lamplighter: 'lantern', fox: 'wheat' }[p], 34)], () => { id = p; pg = 0; stopSpeaking(); o.refresh(); }, { role: 'tab', 'aria-selected': String(p === id), 'aria-label': t(`planet.${p}.name`), 'data-tab': p }))), seg,
+            el('div', { class: 'pages n' + langs.length }, langs.map(l => { const ps = B[l].pages[pg], pid = 'page' + id + l + pg; return el('article', { class: 'page', lang: l, dir: dirOf(l) }, [el('small', { class: 'chapter' }, B[l].chapter), el('h3', {}, B[l].title), sayBtn([pg ? '' : B[l].title + '.', ...ps].join(' '), l, pid, { cls: 'say big', onplay: heardPage, label: `${t('listen')} (${LANG_NAMES[l]})` }), ps.map((x, i) => btn('para', x, () => { speak(x, l, { id: 'para' + pid + i }); heardPage(); }, { 'data-speak': 'para' + pid + i }))]); })),
+            el('nav', { class: 'pager', 'aria-label': t('book.title') }, [turn(-1, 'left', 'back'), el('span', { class: 'leafs', role: 'status', 'aria-label': `${pg + 1} / ${last() + 1}` }, B.ru.pages.map((_, i) => el('i', { class: i === pg ? 'on' : '' }))), turn(1, 'right', 'next')]),
             el('aside', { class: 'idea' }, [icon('bulb'), el('div', {}, [el('small', {}, t('ideaTitle')), el('h3', {}, idea[0]), el('p', {}, idea[1])]), sayBtn(idea.join(' '), cur, 'idea' + id)]),
             el('h3', { class: 'vh' }, t('book.vocab')), el('p', { class: 'muted' }, t('book.tip')), list(id), el('div', { class: 'row' }, quizBtn(mix(keys(id))))
         ];

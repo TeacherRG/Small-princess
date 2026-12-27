@@ -13,7 +13,7 @@ export class Overlays {
             o.node.replaceChildren(...(title ? [el('section', { class: 'panel paper' }, [el('header', { class: 'panel-head' }, [el('h2', {}, name), closable ? btn('round ghost close', icon('close'), () => o.close(), { 'aria-label': t('close') }) : null]), el('div', { class: 'scroll' }, body)])] : [body].flat()));
             const s = o.node.querySelector('.scroll'); if (s) s.scrollTop = y;
         };
-        o.refresh = () => { const i = [...o.node.querySelectorAll('button,input')].indexOf(document.activeElement); o.build(); if (i >= 0) o.node.querySelectorAll('button,input')[i]?.focus({ preventScroll: true }); };
+        o.refresh = () => { const i = [...o.node.querySelectorAll('button,input')].indexOf(document.activeElement); o.node.classList.add('still'); o.build(); if (i >= 0) o.node.querySelectorAll('button,input')[i]?.focus({ preventScroll: true }); };
         o.close = v => { const i = this.stack.indexOf(o); if (i < 0) return; this.stack.splice(i, 1); o.node.classList.add('out'); setTimeout(() => o.node.remove(), 220); this.sync(); if (o.back?.isConnected) o.back.focus?.({ preventScroll: true }); onClose?.(v); };
         this.stack.push(o); o.build(); this.root.append(o.node); this.sync();
         (o.node.querySelector('[autofocus]') || o.node).focus({ preventScroll: true });
