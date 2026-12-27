@@ -1,18 +1,19 @@
 // Фонарщик: ноты дня и ночи летят к фонарю. Время ведёт сама логика, поэтому пауза ничего не ломает.
 import { GameLogic } from '../base.js';
-export const LEAD = 2.5;
 
 export class LampLogic extends GameLogic {
     constructor(cfg, o) {
         super(cfg, o); this.notes = []; this.i = 0; this.lampOn = false; this.combo = 0; this.maxCombo = 0; this.score = 0; this.hits = 0; this.judged = 0; this.lives = cfg.lives || Infinity; this.beatN = -1; this.beats = [];
-        this.easy = this.pace < 1 ? 1.35 : this.pace > 1 ? 0.85 : 1; this.win = { good: 0.3 * this.easy, perfect: 0.13 * this.easy }; this.build();
+        this.easy = [this.pace < 1 ? 1.35 : 1, 0.85, 0.75][this.hard]; this.tempo = this.pace > 1 ? 1 + (this.pace - 1) * 0.45 : 0.85 + this.pace * 0.15; this.lead = 2.5 / this.tempo; // за сколько секунд нота долетает до фонаря
+         this.win = { good: 0.3 * this.easy, perfect: 0.13 * this.easy }; this.build();
     }
-    bpmAt(k) { const { bpm, bpmEnd } = this.cfg; return (bpmEnd ? bpm + (bpmEnd - bpm) * Math.min(1, k) : bpm) * (0.85 + this.pace * 0.15); }
+    bpmAt(k) { const { bpm, bpmEnd } = this.cfg; return Math.min(170, (bpmEnd ? bpm + (bpmEnd - bpm) * Math.min(1, k) : bpm) * this.tempo); }
     build() {
-        const c = this.cfg; let t = LEAD + 0.8, night = false; const add = (kind, at, x = {}) => this.notes.push({ kind, t: at, id: this.notes.length, ...x });
+        const c = this.cfg; let t = this.lead + 0.8, night = false; const add = (kind, at, x = {}) => this.notes.push({ kind, t: at, id: this.notes.length, ...x });
         if (c.echo) {
             const q = 60 / this.bpmAt(0); let bt = 0.8; const mark = to => { while (bt < to) { this.beats.push(bt); bt += q; } };
-            for (const n of c.echo) {
+            for (const e of c.echo) {
+                const n = e + this.hard;
                 const kinds = Array.from({ length: n }, () => (this.rnd() < 0.34 ? 'bell' : (night = !night, night ? 'moon' : 'sun'))), steps = Array.from({ length: n }, () => (this.rnd() < 0.3 ? 1 : 2));
                 // После показа лампа возвращается в исходное состояние, поэтому рисунок повторим точно
                 const before = kinds.filter(k => k !== 'bell').length % 2 === 1 ? !night : night;
@@ -20,8 +21,9 @@ export class LampLogic extends GameLogic {
             }
             mark(t);
         } else {
-            for (let i = 0; i < c.bars; i++) {
-                const q = 60 / this.bpmAt(i / (c.endless ? 70 : c.bars)), gap = c.gap * q; this.beats.push(t, t + q);
+            const bars = c.endless ? c.bars : Math.round(c.bars * Math.max(1, this.tempo)); // быстрее, но не короче
+            for (let i = 0; i < bars; i++) {
+                const q = 60 / this.bpmAt(i / (c.endless ? 70 : bars)), gap = c.gap * q; this.beats.push(t, t + q);
                 const bell = c.bells && i > 2 && this.rnd() < c.bells;
                 if (bell) add('bell', t); else { night = !night; add(night ? 'moon' : 'sun', t); }
                 if (c.doubles && i > 3 && this.rnd() < c.doubles) { if (this.rnd() < 0.5) add('bell', t + q); else { night = !night; add(night ? 'moon' : 'sun', t + q); } }

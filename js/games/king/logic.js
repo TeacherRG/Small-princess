@@ -3,7 +3,7 @@ import { GameLogic } from '../base.js';
 import { RIDDLES, CATS, PATTERNS } from '../../data/riddles.js';
 
 export class KingLogic extends GameLogic {
-    constructor(cfg, o) { super(cfg, o); this.skill = cfg.skill; this.solved = 0; this.firstTry = 0; this.asked = 0; this.streak = 0; this.best = 0; this.lives = cfg.lives || Infinity; this.used = new Set(); this.hints = 0; this.lastType = null; this.state = 'idle'; }
+    constructor(cfg, o) { super(cfg, o); this.skill = Math.min(3, cfg.skill + this.hard); this.solved = 0; this.firstTry = 0; this.asked = 0; this.streak = 0; this.best = 0; this.lives = cfg.lives || Infinity; this.used = new Set(); this.hints = 0; this.lastType = null; this.state = 'idle'; }
     start() { this.next(); }
     get total() { return this.cfg.n; }
     next() {

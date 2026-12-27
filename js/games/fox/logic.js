@@ -7,15 +7,16 @@ const QUIET = 2.6;
 export class FoxLogic extends GameLogic {
     constructor(cfg, o) {
         super(cfg, o); this.idx = -1; this.trust = 0; this.steps = 0; this.lock = 0; this.state = 'idle'; this.quiet = 0; this.mood = 'calm'; this.lives = cfg.endless ? 3 : Infinity; this.longest = 0;
+        this.phases = cfg.phases.map(p => (p.lens ? { ...p, lens: p.lens.map(n => n + this.hard) } : p));
         this.total = cfg.phases.reduce((a, p) => a + (p.type === 'mood' ? p.need : p.lens ? p.lens.length * 2 : 12), 0);
     }
     start() { this.nextPhase(); }
-    get phase() { return this.cfg.phases[this.idx]; }
+    get phase() { return this.phases[this.idx]; }
     // Общая близость 0..1 — на сколько подпустил Лис
     get closeness() { return Math.min(1, this.steps / this.total); }
-    after(sec, fn) { this.lock = sec; this.then = fn; }
+    after(sec, fn) { this.lock = sec / this.brisk; this.then = fn; }
     nextPhase() {
-        this.idx++; if (!this.phase) { this.state = 'done'; if (this.cfg.finale) this.emit('tamed'); this.after(this.cfg.finale ? 5 : 1.4, () => this.finish(this.mistakes <= 1 ? 3 : this.mistakes <= 4 ? 2 : 1, this.steps)); return; }
+        this.idx++; if (!this.phase) { this.state = 'done'; if (this.cfg.finale) this.emit('tamed'); this.after(this.cfg.finale ? 5 * this.brisk : 1.4, () => this.finish(this.mistakes <= 1 ? 3 : this.mistakes <= 4 ? 2 : 1, this.steps)); return; }
         this.emit('phase', { type: this.phase.type });
         if (this.phase.type === 'mood') { this.trust = 0; this.state = 'mood'; this.newMood(); } else { this.seq = []; this.round = 0; this.mood = 'calm'; this.newRound(); }
     }
@@ -37,7 +38,7 @@ export class FoxLogic extends GameLogic {
         this.after(1.7, () => (this.trust >= this.phase.need ? this.nextPhase() : this.newMood()));
     }
     newRound() {
-        const len = this.phase.lens ? this.phase.lens[this.round] : this.round + 2;
+        const len = this.phase.lens ? this.phase.lens[this.round] : this.round + 2 + this.hard;
         if (len === undefined) return this.nextPhase();
         while (this.seq.length < len) { const g = this.pick(GESTURES); if (this.seq.length < 2 || !(this.seq.at(-1) === g && this.seq.at(-2) === g)) this.seq.push(g); }
         this.show();

@@ -8,7 +8,7 @@ const STATS = ['pulled', 'watered', 'bloomed', 'cleaned', 'sheltered', 'talked',
 export function blank() {
     return {
         v: VERSION, lang: null,
-        settings: { music: 0.6, sfx: 0.8, voice: 1, mute: false, prompts: true, motion: null, difficulty: 1, openAll: false, pair: 'ru-he' },
+        settings: { music: 0.6, sfx: 0.8, voice: 1, mute: false, prompts: true, motion: null, difficulty: 1, age: null, openAll: false, pair: 'ru-he' },
         levels: Object.fromEntries(PLANETS.map(p => [p, {}])),
         best: Object.fromEntries(PLANETS.map(p => [p, 0])),
         foxBestTime: null,
@@ -30,7 +30,8 @@ export function sanitize(d) {
     for (const k of ['music', 'sfx', 'voice']) o.settings[k] = num(s[k], o.settings[k], 0, 1);
     for (const k of ['mute', 'prompts', 'openAll']) o.settings[k] = bool(s[k], o.settings[k]);
     o.settings.motion = typeof s.motion === 'boolean' ? s.motion : null;
-    o.settings.difficulty = Math.round(num(s.difficulty, 1, 0, 2));
+    o.settings.difficulty = Math.round(num(s.difficulty, 1, 0, 3));
+    o.settings.age = typeof s.age === 'number' && s.age >= 5 && s.age <= 12 ? Math.round(s.age) : null; // 12 — «12 и старше»; хранится только на устройстве
     if (['single', 'ru-he', 'ru-en', 'he-en'].includes(s.pair)) o.settings.pair = s.pair;
     for (const p of PLANETS) {
         const l = obj(obj(d.levels)[p]);

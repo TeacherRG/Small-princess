@@ -46,8 +46,10 @@ export const LEVELS = {
         6: { endless: true, missions: [{ type: 'rush', time: 45 }], junk: 0.24 }
     }
 };
-// Темп: спокойно / обычно / смело
-export const PACE = [0.72, 1, 1.25];
+// Темп: спокойно / обычно / быстро / очень быстро. Быстрые темпы ещё и усложняют задания (GameLogic.hard)
+export const PACE = [0.72, 1, 1.45, 1.9];
+export const AGES = [5, 6, 7, 8, 9, 10, 11, 12];
+export const paceForAge = a => (a <= 6 ? 0 : a <= 8 ? 1 : a <= 10 ? 2 : 3);
 
 // Коллекция: предмет, планета, как получить (номер уровня или secret), кадр атласа
 export const ITEMS = [

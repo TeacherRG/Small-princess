@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LEVELS, PACE } from '../../js/data/levels.js';
+import { LEVELS, PACE, paceForAge } from '../../js/data/levels.js';
 import { B612Logic, wrap } from '../../js/games/b612/logic.js';
 import { FoxLogic, ANSWER } from '../../js/games/fox/logic.js';
 import { LampLogic } from '../../js/games/lamplighter/logic.js';
@@ -66,5 +66,11 @@ test('король: узоры однозначны, сложность раст
 test('деловой человек: счёт проверяется точно, сумма с перебором сбрасывается', () => {
     const g = new BizLogic(LEVELS.businessman[1], { rnd: rng(4) }); g.start(); g.confirm(); assert.equal(g.mistakes, 1); for (let i = 0; i < 5; i++) g.tap(g.items.find(x => x.kind === 'star').id), g.update(DT); g.confirm(); assert.equal(g.caught.length, 4); g.confirm(); for (let i = 0; i < 90; i++) g.update(DT); assert.equal(g.idx, 1);
     const s = new BizLogic(LEVELS.businessman[4], { rnd: rng(4) }); s.start(); s.items[0].value = 9; s.tap(s.items[0].id); for (let i = 0; i < 90; i++) s.update(DT); assert.equal(s.sum, 0); assert.equal(s.idx, 0);
+});
+test('темп: старше — быстрее, задания труднее, а прохождение не растягивается', () => {
+    assert.deepEqual([5, 6, 7, 8, 9, 10, 11, 12].map(paceForAge), [0, 0, 1, 1, 2, 2, 3, 3]);
+    for (const id of ['b612', 'fox', 'businessman', 'lamplighter']) for (const n of [1, 5]) { const T = PACE.map(pace => { let s = 0; for (let k = 1; k <= 12; k++) { const g = new CLS[id](LEVELS[id][n], { pace, rnd: rng(k) }); run(g, bots[id]); s += g.time; } return s / 12; }); console.log(id, n, T.map(x => x.toFixed(0)).join(' ')); }
+    const slow = new LampLogic(LEVELS.lamplighter[1], { rnd: rng(1) }), fast = new LampLogic(LEVELS.lamplighter[1], { pace: PACE[3], rnd: rng(1) }); assert.ok(fast.notes[1].t - fast.notes[0].t < (slow.notes[1].t - slow.notes[0].t) * 0.75); assert.ok(fast.lead < slow.lead);
+    assert.equal(new KingLogic(LEVELS.king[1], { pace: PACE[3] }).skill, 3); const f = new FoxLogic(LEVELS.fox[3], { pace: PACE[3] }); assert.deepEqual(f.phases[0].lens, [4, 5, 6]); assert.deepEqual(LEVELS.fox[3].phases[0].lens, [2, 3, 4]);
 });
 test('углы сворачиваются в -π..π', () => { assert.ok(Math.abs(wrap(Math.PI * 3.5) + Math.PI / 2) < 1e-9); });

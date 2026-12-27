@@ -1,6 +1,8 @@
 // Общая основа логики мини-игр: события наружу, результат внутрь. Ни DOM, ни Canvas.
 export class GameLogic {
-    constructor(cfg, { pace = 1, rnd = Math.random } = {}) { this.cfg = cfg; this.pace = pace; this.rnd = rnd; this.over = null; this.handlers = []; this.time = 0; this.mistakes = 0; }
+    constructor(cfg, { pace = 1, rnd = Math.random } = {}) { this.cfg = cfg; this.pace = pace; this.rnd = rnd; this.over = null; this.handlers = []; this.time = 0; this.mistakes = 0; this.hard = pace >= 1.8 ? 2 : pace > 1 ? 1 : 0; }
+    // Во сколько раз короче паузы и быстрее Рахель: спокойный темп их не растягивает, быстрый оставляет время прочитать
+    get brisk() { return Math.max(1, Math.min(1.6, this.pace)); }
     on(fn) { this.handlers.push(fn); }
     emit(type, data = {}) { for (const h of this.handlers) h(type, data); }
     update(dt) { this.time += dt; }

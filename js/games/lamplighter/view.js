@@ -2,7 +2,6 @@ import { cover, clouds, Twinkles, glow, planet, spr, damp, clamp, lerp, label } 
 import { drawChild, drawLamper } from '../../render/characters.js';
 import { sfx, beat, muteTheme } from '../../core/audio.js';
 import { t, getLang, dirOf } from '../../core/i18n.js';
-import { LEAD } from './logic.js';
 const { sin, min, max, PI, abs } = Math;
 const SPR = { moon: 'moon', sun: 'sun', bell: 'note' };
 
@@ -24,7 +23,7 @@ export class LampView {
     layout(v) { this.v = v; this.k = min(v.ph / 330, v.w / 330, 1.7); this.gy = v.top + v.ph * 0.93; this.R = max(v.w * 0.62, 330 * this.k); this.lx = v.cx; this.ly = this.gy - 163 * this.k * 1.02; }
     secretPos() { return { x: this.v.cx - min(this.v.w * 0.41, 250 * this.k), y: this.gy - 30 * this.k + this.drop(min(this.v.w * 0.41, 250 * this.k)), s: this.k * 0.7 }; }
     drop(dx) { return this.R - Math.sqrt(max(0, this.R * this.R - dx * dx)); }
-    pos(n) { const q = (n.t - this.L.time) / LEAD, span = max(this.v.w * 0.56, 230 * this.k); return [this.lx + q * span, this.ly - sin(clamp(q) * PI * 0.92) * min(this.v.ph * 0.17, 90)]; }
+    pos(n) { const q = (n.t - this.L.time) / this.L.lead, span = max(this.v.w * 0.56, 230 * this.k); return [this.lx + q * span, this.ly - sin(clamp(q) * PI * 0.92) * min(this.v.ph * 0.17, 90)]; }
     event(type, d) {
         const { s, L } = this, fx = s.fx;
         if (type === 'beat') { beat(d.i, d.i % 4 === 0); this.pulse = 1; return; }
@@ -59,10 +58,10 @@ export class LampView {
         put(-62 * k, (x, y, r) => drawLamper(g, x, y + 3, k * 0.86, { t: time, reach: Math.sin(min(1, this.reach) * PI * 0.5), mood: L.over ? 'joy' : this.moodT > 0 ? this.mood : 'happy', tap: this.pulse, rot: r }));
         put(min(v.w * 0.3, 108 * k), (x, y) => drawChild(g, 'rahel', x, y + 3, k * 0.72, { t: time, dir: -1, mood: this.moodT > 0 ? this.mood : 'happy', hop: this.pulse * 5 * k, wind: 0.5, armR: this.moodT > 0 && this.mood === 'joy' ? -2.4 : null }));
         // Дорожка и ноты
-        g.strokeStyle = `rgba(255,244,214,${0.32})`; g.lineWidth = 2.5; g.setLineDash([2, 11]); g.lineCap = 'round'; g.beginPath(); for (let i = 0; i <= 20; i++) { const [x, y] = this.pos({ t: L.time + LEAD * i / 20 }); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.setLineDash([]);
+        g.strokeStyle = `rgba(255,244,214,${0.32})`; g.lineWidth = 2.5; g.setLineDash([2, 11]); g.lineCap = 'round'; g.beginPath(); for (let i = 0; i <= 20; i++) { const [x, y] = this.pos({ t: L.time + L.lead * i / 20 }); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.setLineDash([]);
         const rr = 31 * k; g.strokeStyle = 'rgba(255,248,225,.95)'; g.lineWidth = 3 + this.pulse * 2; g.beginPath(); g.arc(lx, ly, rr + this.pulse * 3, 0, 7); g.stroke();
         const next = L.notes.find(q => !q.done); if (next && next.t - L.time < 1.1 && !next.hidden) { const q = clamp((next.t - L.time) / 1.1); g.strokeStyle = next.kind === 'moon' ? `rgba(190,205,255,${1 - q})` : next.kind === 'sun' ? `rgba(255,200,90,${1 - q})` : `rgba(255,240,170,${1 - q})`; g.lineWidth = 4; g.beginPath(); g.arc(lx, ly, lerp(rr, rr * 2.7, q), 0, 7); g.stroke(); }
-        for (const q of L.notes) { if (q.t - L.time > LEAD * 1.05) break; if (q.done) continue; const [x, y] = this.pos(q), s = k * (0.62 + clamp(1 - (q.t - L.time) / LEAD) * 0.22), a = clamp((LEAD * 1.05 - (q.t - L.time)) * 3); if (q.hidden) { g.globalAlpha = 0.95 * a; g.fillStyle = 'rgba(245,240,255,.95)'; for (const [dx, dy, r] of [[-12, 3, 12], [0, -4, 15], [13, 3, 12]]) { g.beginPath(); g.arc(x + dx * k, y + dy * k, r * k, 0, 7); g.fill(); } g.globalAlpha = 1; label(g, '?', x, y, 17 * k, { color: '#5a4a8a', stroke: 'rgba(255,255,255,.9)' }); } else { spr(g, SPR[q.kind], x, y, q.kind === 'sun' ? time * 0.6 : 0, s * (q.kind === 'bell' ? 1.5 : 1), undefined, a); if (q.demo) { g.strokeStyle = 'rgba(200,215,255,.8)'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 30 * s, 0, 7); g.stroke(); } } }
+        for (const q of L.notes) { if (q.t - L.time > L.lead * 1.05) break; if (q.done) continue; const [x, y] = this.pos(q), s = k * (0.62 + clamp(1 - (q.t - L.time) / this.L.lead) * 0.22), a = clamp((L.lead * 1.05 - (q.t - L.time)) * 3); if (q.hidden) { g.globalAlpha = 0.95 * a; g.fillStyle = 'rgba(245,240,255,.95)'; for (const [dx, dy, r] of [[-12, 3, 12], [0, -4, 15], [13, 3, 12]]) { g.beginPath(); g.arc(x + dx * k, y + dy * k, r * k, 0, 7); g.fill(); } g.globalAlpha = 1; label(g, '?', x, y, 17 * k, { color: '#5a4a8a', stroke: 'rgba(255,255,255,.9)' }); } else { spr(g, SPR[q.kind], x, y, q.kind === 'sun' ? time * 0.6 : 0, s * (q.kind === 'bell' ? 1.5 : 1), undefined, a); if (q.demo) { g.strokeStyle = 'rgba(200,215,255,.8)'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 30 * s, 0, 7); g.stroke(); } } }
         for (const q of this.ghosts) spr(g, SPR[q.n.kind], q.x, q.y, 0, k * 0.55, undefined, q.l * 0.7);
         if (this.pop) label(g, this.pop.text, lx, ly - 58 * k - this.pop.k * 26, 20 * min(1.3, k), { a: 1 - this.pop.k * this.pop.k, color: this.pop.ok ? '#fff0a0' : '#ffd0d0', dir: dirOf(getLang()) });
     }

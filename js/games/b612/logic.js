@@ -7,7 +7,7 @@ const WALK = 1.7, REACH = 0.09, TUG = 0.42, VOLCANOES = [1.75, 3.05, -1.95];
 export class B612Logic extends GameLogic {
     constructor(cfg, o) {
         super(cfg, o);
-        this.goals = Object.fromEntries(Object.entries(cfg.goals).map(([k, n]) => [k, { have: 0, need: n }]));
+        this.goals = Object.fromEntries(Object.entries(cfg.goals).map(([k, n]) => [k, { have: 0, need: n + (k === 'pull' ? this.hard * 2 : 0) }]));
         this.hearts = this.maxHearts = 5; this.lost = 0; this.pulled = 0;
         this.pos = 0.55; this.dir = 1; this.walk = 0; this.moving = false; this.task = null; this.act = null;
         this.water = 0.42; this.thirstTold = false; this.dry = 0; this.dome = false; this.talkT = 9; this.lonely = false;
@@ -36,14 +36,14 @@ export class B612Logic extends GameLogic {
 
     update(dt) {
         if (this.over) return;
-        this.time += dt; const d = dt * this.pace; this.moving = false;
+        this.time += dt; const d = dt * this.pace, go = dt * this.brisk; this.moving = false;
         // Движение
-        if (this.walk) { this.pos = wrap(this.pos + this.walk * WALK * dt); this.dir = this.walk; this.moving = true; }
+        if (this.walk) { this.pos = wrap(this.pos + this.walk * WALK * go); this.dir = this.walk; this.moving = true; }
         else if (this.task) {
             const a = this.target(this.task);
             if (a === undefined) this.task = null;
-            else { const q = wrap(a - this.pos), st = WALK * dt; if (Math.abs(q) > 0.02) this.dir = Math.sign(q); if (Math.abs(q) <= Math.max(st, REACH * 0.8)) this.arrive(); else { this.pos = wrap(this.pos + Math.sign(q) * st); this.moving = true; } }
-        } else if (this.act) { this.act.t -= dt; if (this.act.t <= 0) this.act.fn(); }
+            else { const q = wrap(a - this.pos), st = WALK * go; if (Math.abs(q) > 0.02) this.dir = Math.sign(q); if (Math.abs(q) <= Math.max(st, REACH * 0.8)) this.arrive(); else { this.pos = wrap(this.pos + Math.sign(q) * st); this.moving = true; } }
+        } else if (this.act) { this.act.t -= go; if (this.act.t <= 0) this.act.fn(); }
         // Роза
         if (!this.dome) this.water = Math.max(0, this.water - d / 30);
         if (this.thirsty && !this.thirstTold) { this.thirstTold = true; this.emit('thirsty'); }
@@ -80,9 +80,10 @@ export class B612Logic extends GameLogic {
         this.spawnT -= d;
         const bao = this.plants.filter(p => p.kind === 'bao').length, growing = this.plants.filter(p => p.kind === 'flower' && p.grow < 1).length;
         if (this.spawnT <= 0) {
-            this.spawnT = this.cfg.spawn * (this.cfg.endless ? Math.max(0.42, 1 - this.pulled * 0.016) : 1) * (0.8 + this.rnd() * 0.4);
+            // На уровнях ростки не чаще, чем раз в 2,8 с: иначе на быстром темпе за ними не успеть
+            this.spawnT = (this.cfg.endless ? this.cfg.spawn * Math.max(0.42, 1 - this.pulled * 0.016) : Math.max(this.cfg.spawn, 2.8 * this.pace)) * (0.8 + this.rnd() * 0.4);
             const fl = this.cfg.flowers && growing < 2 && (this.rnd() < this.cfg.flowers || (bao >= 2 && !growing)); const a = this.freeSpot();
-            if (a !== null && (fl || bao < 4 + (this.cfg.endless ? Math.floor(this.pulled / 12) : 0))) { this.plants.push({ id: this.nextId++, kind: fl ? 'flower' : 'bao', a, grow: 0, look: Math.floor(this.rnd() * 3) + 1, born: this.time }); this.emit('sprout', { a }); }
+            if (a !== null && (fl || bao < 4 + (this.hard > 1 ? 1 : 0) + (this.cfg.endless ? Math.floor(this.pulled / 12) : 0))) { this.plants.push({ id: this.nextId++, kind: fl ? 'flower' : 'bao', a, grow: 0, look: Math.floor(this.rnd() * 3) + 1, born: this.time }); this.emit('sprout', { a }); }
         }
         for (let i = this.plants.length - 1; i >= 0; i--) {
             const p = this.plants[i], b = p.grow; if (p.shake) p.shake = Math.max(0, p.shake - d * 3);

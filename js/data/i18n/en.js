@@ -15,8 +15,9 @@ export default {
     win: ['Wonderful!', 'That went so well!', 'You are a true friend!'], tryAgain: 'So close!', tryAgainDesc: 'Rest a moment and try again. The planet is waiting for you.',
     starRule: 'Three stars are for care, not for speed.', nextLevel: 'Next level', again: 'Play again', toMap: 'To the map',
     gotItem: 'New item in your collection', gotAch: 'New achievement', gotPlanet: 'A new planet is open', gotSecret: 'You found a secret!', wordOfLevel: 'Word of the level: how do you say “{w}”?', wordRight: 'Right! That word is yours now.', wordWrong: 'Not quite. The answer is {w}',
+    age: { ask: 'How old are you?', why: 'Then I can pick the right game speed.', pace: 'Game speed: {p}. You can change it in the settings.', mine: 'Age' },
     settings: {
-        title: 'Settings', music: 'Music', sfx: 'Sounds', voice: 'Voice', prompts: 'Read tasks aloud', motion: 'Less motion', difficulty: 'Game pace', diff: ['Calm', 'Normal', 'Brave'],
+        title: 'Settings', music: 'Music', sfx: 'Sounds', voice: 'Voice', prompts: 'Read tasks aloud', motion: 'Less motion', difficulty: 'Game pace', diff: ['Calm', 'Normal', 'Fast', 'Super fast'],
         openAll: 'Open all planets and levels', reset: 'Start everything over', resetAsk: 'Erase your stars, collection and all progress? You cannot get them back.', resetYes: 'Erase', resetDone: 'Progress erased. A new journey begins!'
     },
     diary: {

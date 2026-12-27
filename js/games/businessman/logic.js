@@ -3,10 +3,13 @@ import { GameLogic } from '../base.js';
 export const JUNK = ['coin', 'bill', 'button'], COLORS = ['gold', 'blue', 'pink'];
 
 export class BizLogic extends GameLogic {
-    constructor(cfg, o) { super(cfg, o); this.idx = -1; this.items = []; this.nid = 1; this.combo = 0; this.bestCombo = 0; this.freed = 0; this.caught = []; this.sum = 0; this.doneN = 0; this.lock = 0; this.sel = null; }
+    constructor(cfg, o) { super(cfg, o); this.idx = -1; this.items = []; this.nid = 1; this.combo = 0; this.bestCombo = 0; this.freed = 0; this.caught = []; this.sum = 0; this.doneN = 0; this.lock = 0; this.sel = null;
+        // Быстрый темп — ещё и числа побольше
+        const up = { count: 2, sort: 3, useful: 3, sum: 3 }; this.missions = cfg.missions.map(m => { const k = (up[m.type] || 0) * this.hard; return m.type === 'sum' ? { ...m, target: m.target + k } : m.n ? { ...m, n: m.n + k } : m; });
+    }
     start() { this.nextMission(); }
-    get m() { return this.cfg.missions[this.idx]; }
-    after(sec, fn) { this.lock = sec; this.then = fn; }
+    get m() { return this.missions[this.idx]; }
+    after(sec, fn) { this.lock = sec / this.brisk; this.then = fn; }
     nextMission() {
         this.idx++; this.items = []; this.caught = []; this.sum = 0; this.doneN = 0; this.sel = null; this.spawnT = 0; if (!this.m) return this.finish(this.mistakes <= 1 ? 3 : this.mistakes <= 4 ? 2 : 1, this.freed);
         if (this.m.type === 'rush') this.left = this.m.time;

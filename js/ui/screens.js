@@ -2,7 +2,7 @@
 import { el, icon, btn, stars, bar, sayBtn, txt } from './dom.js';
 import { t, raw, getLang, LANGS, LANG_NAMES, dirOf } from '../core/i18n.js';
 import { store, save, flush } from '../core/store.js';
-import { PLANETS, LEVELS_PER_PLANET, ENDLESS, MAX_STARS, ITEMS, ACHIEVEMENTS, QUEST_DUST } from '../data/levels.js';
+import { PLANETS, LEVELS_PER_PLANET, ENDLESS, MAX_STARS, ITEMS, ACHIEVEMENTS, QUEST_DUST, AGES, paceForAge } from '../data/levels.js';
 import { planetOpen, levelOpen, planetStars, nextLevel, summary, achProgress, ensureQuests, questProgress, count, meetWord, wordKnown, readPage } from '../core/progress.js';
 import { bookExcerpts } from '../data/books.js';
 import { spriteCanvas } from '../core/assets.js';
@@ -66,6 +66,19 @@ export function story(app, key) {
             return el('div', { class: 'talk paper' + (who === 'rahel' ? ' me' : '') }, [portrait(app, who, 128, () => 'talk'), el('div', { class: 'talk-body' }, [el('b', { class: 'who' }, t('who.' + who)), text2, el('div', { class: 'row' }, [last ? null : btn('btn quiet', t('skip'), () => o.close(), { 'data-skip': true }), sayBtn(text, getLang(), 'story'), btn('btn gold', t(last ? 'ok' : 'next'), go, { 'data-next': true, autofocus: true })])])]);
         } });
         const read = () => { if (store.data.settings.prompts) speak(lines()[i][1], getLang(), { id: 'story', quiet: true }); }; read(); void o;
+    });
+}
+// --- Возраст: от него зависит темп. Ответ остаётся в сохранении на устройстве ---
+export function askAge(app, closable = false) {
+    return new Promise(done => {
+        const S = store.data.settings; let age = S.age;
+        app.ov.open({ id: 'age', cls: 'center', closable, label: () => t('age.ask'), onClose: () => { stopSpeaking(); done(); }, make: o => el('section', { class: 'card paper' }, [
+            portrait(app, 'prince', 104, () => (age ? 'joy' : 'happy')), el('h2', {}, t('age.ask')),
+            el('div', { class: 'ages', role: 'group', 'aria-label': t('age.ask') }, AGES.map(a => btn('age' + (a === age ? ' on' : ''), el('span', { dir: 'ltr' }, a === AGES.at(-1) ? a + '+' : String(a)), () => { age = a; o.refresh(); }, { 'aria-pressed': String(a === age), 'data-age': a }))),
+            el('p', { class: 'lead age-note', role: 'status' }, age ? t('age.pace', { p: t('settings.diff')[paceForAge(age)] }) : t('age.why')),
+            el('div', { class: 'row' }, btn('btn gold big', t('next'), () => { S.age = age; S.difficulty = paceForAge(age); save(); app.setPace(); o.close(); }, { disabled: !age, 'data-ageok': true }))])
+        });
+        if (S.prompts && !closable) speak(t('age.ask'), getLang(), { id: 'age', quiet: true });
     });
 }
 export function levelCard(app, id, n, help = false) {
@@ -185,7 +198,8 @@ export function settingsPanel(app) {
         const toggle = (k, on, f) => el('div', { class: 'set' }, [el('span', { id: 'l-' + k }, t('settings.' + k)), btn('switch' + (on ? ' on' : ''), el('i'), () => { f(!on); o.refresh(); }, { role: 'switch', 'aria-checked': String(on), 'aria-labelledby': 'l-' + k, 'data-set': k })]);
         return [
             el('div', { class: 'set' }, [el('span', {}, t('language')), langSwitch(app)]), slide('music'), slide('sfx'), slide('voice'), toggle('prompts', S.prompts, v => { set('prompts', v); if (!v) stopSpeaking(); }), toggle('motion', app.reduced, v => set('motion', v)),
-            el('div', { class: 'set' }, [el('span', {}, t('settings.difficulty')), el('div', { class: 'seg', role: 'group', 'aria-label': t('settings.difficulty') }, t('settings.diff').map((n, i) => btn(i === S.difficulty ? 'on' : '', n, () => { set('difficulty', i); app.setPace(); o.refresh(); }, { 'aria-pressed': String(i === S.difficulty), 'data-diff': i })))]),
+            el('div', { class: 'set' }, [el('span', {}, t('settings.difficulty')), el('div', { class: 'seg paces', role: 'group', 'aria-label': t('settings.difficulty') }, t('settings.diff').map((n, i) => btn(i === S.difficulty ? 'on' : '', n, () => { set('difficulty', i); app.setPace(); o.refresh(); }, { 'aria-pressed': String(i === S.difficulty), 'data-diff': i })))]),
+            el('div', { class: 'set' }, [el('span', {}, t('age.mine')), btn('btn', el('span', { dir: 'ltr' }, S.age ? S.age + (S.age === AGES.at(-1) ? '+' : '') : '?'), () => askAge(app, true).then(() => o.refresh()), { 'data-setage': true })]),
             app.session ? null : toggle('openAll', S.openAll, v => { set('openAll', v); app.refreshMap(); }),
             app.session ? null : el('div', { class: 'row' }, btn('btn danger', [icon('trash'), t('settings.reset')], () => confirmBox(app, () => t('settings.resetAsk'), () => t('settings.resetYes'), () => app.reset()), { 'data-reset': true }))
         ];

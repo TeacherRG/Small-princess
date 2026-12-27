@@ -144,3 +144,6 @@ h3 small { margin-inline-start: .55em; unicode-bidi: isolate; font: 600 .8em var
 }
 /* Окно появляется один раз: при обновлении содержимого кнопки не должны двигаться под пальцем */
 .overlay.still :is(.panel, .card, .talk) { animation: none; }
+/* Возраст и темп */
+.ages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; width: min(320px, 100%); margin: 8px auto 4px; } .age { min-height: 56px; border-radius: 18px; font: 400 1.5rem var(--disp); background: #fffaf0; border: 2px solid var(--edge); } .age.on { background: var(--ink); color: #fff3d2; border-color: var(--gold-2); } .age-note { min-height: 3em; }
+.seg.paces { flex-wrap: wrap; justify-content: center; }

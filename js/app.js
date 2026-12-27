@@ -55,7 +55,7 @@ export class App {
     }
     refreshMap() { if (this.scene === 'map') this.draw(); }
     showTitle() { this.scene = 'title'; this.engine.setInsets(0, 0); this.engine.setScene(new TitleScene()); this.draw(); playTheme('title'); ambience('wind'); this.engine.onresize = null; }
-    async begin() { if (this.busy) return; initAudio(); if (!store.data.seen.start) { await S.story(this, 'story.start'); store.data.seen.start = 1; save(); } this.toMap(); }
+    async begin() { if (this.busy) return; initAudio(); if (!store.data.settings.age) await S.askAge(this); if (!store.data.seen.start) { await S.story(this, 'story.start'); store.data.seen.start = 1; save(); } this.toMap(); }
     async toMap() {
         await this.wipe(async () => {
             await need(['sky_map', ...Object.values(PLANET_IMG)]); this.endSession(); this.scene = 'map'; const place = (pts, R) => this.ui.querySelectorAll('.planet-btn').forEach((b, i) => { b.style.left = pts[i][0] + 'px'; b.style.top = pts[i][1] + 'px'; b.style.setProperty('--r', R + 'px'); });
